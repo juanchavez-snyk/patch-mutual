@@ -4,9 +4,14 @@ on:
   push:
     branches:
       - main
+
 permissions:
   contents: read
   security-events: write
+
+env:
+  # Snyk org slug or ID to push results to (Settings > Secrets and variables > Actions > Variables)
+  SNYK_ORG: ${{ vars.SNYK_ORG }}
 
 jobs:
   snyk:
@@ -29,6 +34,7 @@ jobs:
           --severity-threshold=high
           --sarif-file-output=snyk-code.sarif
           --report
+          --org="$SNYK_ORG"
           --project-name="${{ github.event.repository.name }}"
           --target-reference="${{ github.ref_name }}"
         continue-on-error: true
@@ -45,7 +51,7 @@ jobs:
       # Snyk Open Source (SCA): fail the build on high-severity issues
       - name: Snyk Open Source (SCA)
         id: snyk_sca
-        run: snyk test --all-projects --severity-threshold=high
+        run: snyk test --all-projects --severity-threshold=high --org="$SNYK_ORG"
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -53,7 +59,7 @@ jobs:
       # Snapshot dependencies to the Snyk dashboard for ongoing monitoring and new-CVE alerts
       - name: Snyk Monitor (SCA)
         if: always()
-        run: snyk monitor --all-projects --target-reference="${{ github.ref_name }}"
+        run: snyk monitor --all-projects --org="$SNYK_ORG" --target-reference="${{ github.ref_name }}"
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
