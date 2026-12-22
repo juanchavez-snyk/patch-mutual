@@ -3,7 +3,8 @@ name: Snyk Security Scan
 on:
   push:
     branches:
-      - main
+      - master
+
 permissions:
   contents: read
   security-events: write
@@ -13,6 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Gradle 6.5 only supports Java 8-14; the runner default (Java 25) breaks dependency resolution
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
 
       - uses: snyk/actions/setup@master
 
@@ -28,3 +35,8 @@ jobs:
         with:
           sarif_file: snyk-code.sarif
           category: snyk-code
+
+      - name: Snyk Open Source (SCA)
+        run: snyk test --all-projects --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
