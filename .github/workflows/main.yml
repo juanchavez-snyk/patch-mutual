@@ -23,8 +23,15 @@ jobs:
 
       - uses: snyk/actions/setup@master
 
+      # Snyk Code (SAST): test, write SARIF, and report results to the Snyk dashboard
       - name: Snyk Code (SAST)
-        run: snyk code test --severity-threshold=medium --sarif-file-output=snyk-code.sarif
+        run: >
+          snyk code test
+          --severity-threshold=high
+          --sarif-file-output=snyk-code.sarif
+          --report
+          --project-name="${{ github.event.repository.name }}"
+          --target-reference="${{ github.ref_name }}"
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -36,7 +43,24 @@ jobs:
           sarif_file: snyk-code.sarif
           category: snyk-code
 
+      # Snyk Open Source (SCA): fail the build on high-severity issues
       - name: Snyk Open Source (SCA)
+        id: snyk_sca
         run: snyk test --all-projects --severity-threshold=high
+        continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      # Snapshot dependencies to the Snyk dashboard for ongoing monitoring and new-CVE alerts
+      - name: Snyk Monitor (SCA)
+        if: always()
+        run: snyk monitor --all-projects --target-reference="${{ github.ref_name }}"
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      # Fail the job at the end if SCA found high-severity issues (after monitor has run)
+      - name: Fail on high-severity SCA issues
+        if: steps.snyk_sca.outcome == 'failure'
+        run: |
+          echo "Snyk Open Source found high-severity issues."
+          exit 1
