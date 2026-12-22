@@ -101,6 +101,7 @@ public class DBUtil {
 		if (instance == null)
 			instance = new DBUtil();
 		
+		// Reuse the singleton connection until the database reports it has been closed.
 		if (instance.connection == null || instance.connection.isClosed()){
 			
 			//If there is a custom data source configured use it to initialize
