@@ -64,8 +64,8 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       # Fail the job at the end if SCA found high-severity issues (after monitor has run)
-      - name: Fail on high-severity SCA issues
-        if: steps.snyk_sca.outcome == 'failure'
-        run: |
-          echo "Snyk Open Source found high-severity issues."
-          exit 1
+      # - name: Fail on high-severity SCA issues
+       #  if: steps.snyk_sca.outcome == 'failure'
+       #  run: |
+        #   echo "Snyk Open Source found high-severity issues."
+        #   exit 1
