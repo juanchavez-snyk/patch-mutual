@@ -24,7 +24,7 @@ jobs:
       - uses: snyk/actions/setup@master
 
       - name: Snyk Code (SAST)
-        run: snyk code test --severity-threshold=high --sarif-file-output=snyk-code.sarif
+        run: snyk code test --severity-threshold=medium --sarif-file-output=snyk-code.sarif
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
