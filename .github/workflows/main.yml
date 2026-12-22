@@ -31,7 +31,7 @@ jobs:
       - name: Snyk Code (SAST)
         run: >
           snyk code test
-          --severity-threshold=high
+          --severity-threshold=medium
           --sarif-file-output=snyk-code.sarif
           --report
           --org="$SNYK_ORG"
